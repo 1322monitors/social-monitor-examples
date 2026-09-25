@@ -37,6 +37,6 @@ https://1322.io/blog/twitter-streaming-api-alternatives
 
 ## Related
 
-- [1322-python](https://github.com/SisoSol/1322-python) - one installable async client for every platform here
-- [1322-client](https://github.com/SisoSol/1322-client) - the same in TypeScript/JavaScript
-- [awesome-realtime-social-monitoring](https://github.com/SisoSol/awesome-realtime-social-monitoring) - curated list
+- [1322-python](https://github.com/1322monitors/1322-python) - one installable async client for every platform here
+- [1322-client](https://github.com/1322monitors/1322-client) - the same in TypeScript/JavaScript
+- [awesome-realtime-social-monitoring](https://github.com/1322monitors/awesome-realtime-social-monitoring) - curated list
