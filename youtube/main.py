@@ -1,32 +1,59 @@
+# YouTube consumer for the 1322 WebSocket feed. Docs: https://1322.io/docs/youtube
+# pip install "websockets>=13"   (Python 3.9+)
 import asyncio
 import json
 import os
 
-import websockets
+from websockets.asyncio.client import connect
 
-API_KEY = os.environ.get("API_KEY")
-WS_URL = os.environ.get("WS_URL")
+# ws_url and ws_key from GET https://youtube.1322.io/v1/dashboard (or the API
+# access page). The WS key goes in the query string.
+BASE_URL = os.environ.get("YT_WS_URL", "")
+WS_KEY = os.environ.get("YT_WS_KEY", "")
+WS_URL = BASE_URL + "?key=" + WS_KEY
 
 
-async def run():
-    if not API_KEY or not WS_URL:
-        raise SystemExit("set API_KEY and WS_URL")
+def handle(msg):
+    """Return the line to print for one frame, or None to skip it."""
+    # Every message stands alone: most videos never get an upgrade or a deletion.
+    kind = msg.get("type")
+    if kind == "upload":
+        video = msg.get("video") or {}
+        channel = msg.get("channel") or {}
+        return f"[{msg.get('detected_at')}] {msg.get('subtype') or 'video'} from {channel.get('name')}: {video.get('title')} {video.get('url')}"
+    if kind == "upgrade":
+        upgrade = msg.get("upgrade") or {}
+        return f"[{msg.get('detected_at')}] better thumbnail for {upgrade.get('video_id')}: {upgrade.get('url')}"
+    if kind == "deletion":
+        video = msg.get("video") or {}
+        channel = msg.get("channel") or {}
+        return f"[{msg.get('detected_at')}] deleted {video.get('id')} from {channel.get('name')}"
+    return None
+
+
+async def main():
+    if not BASE_URL or not WS_KEY:
+        raise SystemExit("set YT_WS_URL and YT_WS_KEY (from GET /v1/dashboard)")
+    backoff = 1
     while True:
         try:
-            async with websockets.connect(WS_URL, additional_headers={"X-Api-Key": API_KEY}) as ws:
+            async with connect(WS_URL) as ws:
                 print("connected: youtube feed")
+                backoff = 1
                 async for raw in ws:
                     try:
-                        e = json.loads(raw)
+                        event = json.loads(raw)
                     except ValueError:
                         continue
-                    if e.get("platform") != "youtube":
-                        continue
-                    print(f"[{e.get('timestamp')}] {e.get('videoKind', 'upload')} @{e.get('handle')}: {e.get('title', '')}")
+                    line = handle(event) if isinstance(event, dict) else None
+                    if line:
+                        print(line)
         except Exception as exc:
-            print(f"disconnected ({exc}); retry 1s")
-            await asyncio.sleep(1)
+            print(f"disconnected ({exc}); retrying in {backoff}s")
+        # Events are not replayed while you are offline: reconnect promptly.
+        await asyncio.sleep(backoff)
+        backoff = min(backoff * 2, 30)
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    asyncio.run(main())

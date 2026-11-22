@@ -1,33 +1,62 @@
+# Binance Square consumer for the 1322 WebSocket feed. Docs: https://1322.io/docs/binance
+# pip install "websockets>=13"   (Python 3.9+)
 import asyncio
 import json
 import os
 
-import websockets
+from websockets.asyncio.client import connect
 
-API_KEY = os.environ.get("API_KEY")
-WS_URL = os.environ.get("WS_URL")
+# ws_path and WS key: API access page in your dashboard (its Copy URL button
+# gives the complete URL) or GET https://binance.1322.io/v1/dashboard.
+WS_PATH = os.environ.get("BINANCE_WS_PATH", "").strip("/")
+WS_KEY = os.environ.get("BINANCE_WS_KEY", "")
+WS_URL = "wss://binance.1322.io/" + WS_PATH + "?key=" + WS_KEY
 
 
-async def run():
-    if not API_KEY or not WS_URL:
-        raise SystemExit("set API_KEY and WS_URL")
+def handle(frame):
+    """Return the line to print for one frame, or None to skip it."""
+    # Every frame is {"type": ..., "data": ...}.
+    kind = frame.get("type")
+    data = frame.get("data") or {}
+    if kind == "binance.post":
+        pairs = ",".join(data.get("coin_pairs") or []) or "-"
+        tendency = data.get("tendency") or "-"  # bullish, bearish or empty
+        reply = ""
+        if data.get("is_reply"):
+            parent = (data.get("reply_to") or {}).get("username")
+            reply = f" (reply to @{parent})" if parent else " (reply)"
+        text = (data.get("text") or "").replace("\n", " ")
+        return f"[{data.get('published_at')}] @{data.get('username')}{reply} [{pairs}] {tendency}: {text}"
+    if kind == "binance.pin.update":
+        added = len(data.get("added") or [])
+        removed = len(data.get("removed") or [])
+        return f"[{data.get('detected_at')}] pins changed @{data.get('username')}: {added} added, {removed} removed"
+    return None
+
+
+async def main():
+    if not WS_PATH or not WS_KEY:
+        raise SystemExit("set BINANCE_WS_PATH and BINANCE_WS_KEY (API access page in your dashboard)")
+    backoff = 1
     while True:
         try:
-            async with websockets.connect(WS_URL, additional_headers={"X-Api-Key": API_KEY}) as ws:
+            async with connect(WS_URL) as ws:
                 print("connected: binance square feed")
+                backoff = 1
                 async for raw in ws:
                     try:
-                        e = json.loads(raw)
+                        event = json.loads(raw)
                     except ValueError:
                         continue
-                    if e.get("platform") != "binance":
-                        continue
-                    pairs = ",".join(e.get("coinPairs") or [])
-                    print(f"[{e.get('timestamp')}] @{e.get('handle')} [{pairs}]: {e.get('content', '')}")
+                    line = handle(event) if isinstance(event, dict) else None
+                    if line:
+                        print(line)
         except Exception as exc:
-            print(f"disconnected ({exc}); retry 1s")
-            await asyncio.sleep(1)
+            print(f"disconnected ({exc}); retrying in {backoff}s")
+        # Events are not queued while you are disconnected: reconnect promptly.
+        await asyncio.sleep(backoff)
+        backoff = min(backoff * 2, 30)
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    asyncio.run(main())

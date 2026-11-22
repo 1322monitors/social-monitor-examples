@@ -1,42 +1,65 @@
 # social-monitor-examples
 
-Tiny, copy-paste WebSocket consumers for real-time social media monitoring, one folder per platform: X (Twitter), Instagram, Truth Social, YouTube, TikTok, Binance Square and news. Each one connects, filters to its platform and prints events as they arrive, in about 30 lines of Python. They run against the 1322 real-time feeds (X typically 150-250ms; Instagram around 350ms median; Truth Social 150-250ms typical; YouTube, TikTok, Binance Square and news sub-second) with Discord, Telegram and webhook delivery available; the consumer pattern is generic. Maintained by the 1322 team.
+Tiny, copy-paste WebSocket consumers for real-time social media monitoring, one folder per source: X (Twitter), Truth Social, Instagram, YouTube, TikTok, Binance Square, FOMO and news. Each one connects to that source's 1322 WebSocket feed with the documented URL and key, prints events as they arrive and reconnects with a capped backoff, in a few dozen lines of Python. Maintained by the 1322 team.
 
-- [`x/`](x) — X (Twitter): tweets, replies, quotes, retweets, profile changes
-- [`instagram/`](instagram) — Instagram: posts, stories, reels, carousels
-- [`truthsocial/`](truthsocial) — Truth Social: truths, retruths, quote chains
-- [`youtube/`](youtube) — YouTube: uploads, Shorts, deletions
-- [`tiktok/`](tiktok) — TikTok: uploads (video, photo, carousel), reposts, LIVE start/end, media-ready
-- [`binance-square/`](binance-square) — Binance Square: posts with coin pairs
-- [`news/`](news) — News: breaking articles with categories + keywords
+Each source has its own WebSocket feed and key, managed in one dashboard. Signed webhooks use one event schema for every source, with one destination per source ([webhooks guide](https://1322.io/docs/webhooks)), and Discord and Telegram delivery are available too.
 
-The consumer pattern is generic — swap the URL and the `platform` filter for
-any websocket source.
+Typical delivery: X 150-250ms (selected X Ultimate accounts around 100ms on average), Truth Social 150-250ms, Instagram around 350ms median, YouTube, TikTok, Binance Square and news under a second, FOMO typically within seconds.
 
-Docs / event schemas: https://1322.io/docs — platforms: https://1322.io/platforms
+| Folder | Source | Prints | Quick start |
+|---|---|---|---|
+| [`x/`](x) | X (Twitter) | tweets, replies, quotes, retweets, deletes, profile changes, follows | [1322.io/docs/x](https://1322.io/docs/x) |
+| [`truthsocial/`](truthsocial) | Truth Social | posts, retruths, quotes | [1322.io/docs/truth](https://1322.io/docs/truth) |
+| [`instagram/`](instagram) | Instagram | posts, Reels, carousels, Stories | [1322.io/docs/instagram](https://1322.io/docs/instagram) |
+| [`youtube/`](youtube) | YouTube | uploads and Shorts, thumbnail upgrades, deletions | [1322.io/docs/youtube](https://1322.io/docs/youtube) |
+| [`tiktok/`](tiktok) | TikTok | uploads (video, photo, carousel), reposts, LIVE start/end, media ready | [1322.io/docs/tiktok](https://1322.io/docs/tiktok) |
+| [`binance-square/`](binance-square) | Binance Square | posts with coin pairs and tendency, pinned-post changes | [1322.io/docs/binance](https://1322.io/docs/binance) |
+| [`fomo/`](fomo) | FOMO | theses, trades, token verifications, FOMO signals | [1322.io/docs/fomo](https://1322.io/docs/fomo) |
+| [`news/`](news) | News | new articles from the feeds you subscribe to | [1322.io/docs/news](https://1322.io/docs/news) |
 
-## usage
+## WebSocket endpoints
 
-Every folder is the same shape:
+| Source | WebSocket URL | Key | Env vars in the example |
+|---|---|---|---|
+| X (Twitter) | `wss://ws.normal.1322.io/ws/normal` (X Ultimate: `wss://ws.ultimate.1322.io/ws/ultimate`) | `X-API-Key` header | `X_API_KEY` (+ `X_ULTIMATE_API_KEY`) |
+| Truth Social | `wss://truth.1322.io/{ws_path}?key={ws_key}` | WS key in the query | `TRUTH_WS_PATH`, `TRUTH_WS_KEY` |
+| Instagram | `wss://1322.io/IG?key={api_key}` | API key in the query | `IG_API_KEY` |
+| YouTube | `ws_url` from `GET /v1/dashboard` + `?key={ws_key}` | WS key in the query (or the `X-WS-KEY` header) | `YT_WS_URL`, `YT_WS_KEY` |
+| TikTok | `wss://tiktok.1322.io{ws_path}` (`/ws/<32-hex>`) | WebSocket key as the `X-WS-Key` header, no query string | `TIKTOK_WS_PATH`, `TIKTOK_WS_KEY` |
+| Binance Square | `wss://binance.1322.io/{ws_path}?key={ws_key}` | WS key in the query | `BINANCE_WS_PATH`, `BINANCE_WS_KEY` |
+| FOMO | `wss://fomo.1322.io/fomo_<id>?key={key}` | the same key as REST, in the query | `FOMO_WS_URL`, `FOMO_API_KEY` |
+| News | `wss://newsfeed.1322.io/{ws_path}?key={ws_key}` | WS key in the query | `NEWS_WS_PATH`, `NEWS_WS_KEY` |
+
+Your keys, WebSocket paths and URLs are on the API access page in your dashboard at [1322.io](https://1322.io). The YouTube, Binance Square, News and FOMO REST APIs also return them from `GET /v1/dashboard`, TikTok's path comes from `GET /v1/ws/status`, and X lists its keys at `GET /v1/keys`. Run the consumers on your server: keys are private, and the APIs are not built for browser (CORS) requests.
+
+## Usage
 
 ```bash
-cd x   # or instagram, truthsocial, youtube, binance-square, news
-pip install websockets
-API_KEY=your-key WS_URL=wss://1322.io/your-ws-path python main.py
+pip install "websockets>=13"   # Python 3.9+
+cd x                           # or truthsocial, instagram, youtube, tiktok, binance-square, fomo, news
+X_API_KEY=your-api-key python main.py
 ```
 
-TikTok is the one exception: its stream authenticates with a separate WebSocket
-key and an opaque connection path, so [`tiktok/`](tiktok) takes `WS_KEY` and
-`WS_URL=wss://tiktok.1322.io<path>` instead (details in that folder).
+Every folder's README has its exact command, the documented example frame and the line `main.py` prints for it. Each consumer:
 
-## why websocket and not polling
+- branches on that source's documented field (`type` on X, YouTube, TikTok and Binance Square; `op` on FOMO; `_event_type` on News; Truth Social and Instagram send one post per message, with `post_type` on Instagram);
+- dedupes on the documented ID where there is one (`tweet.id`, `key`, `event_id`, `id`, `guid`);
+- reconnects with exponential backoff (1 s, 2 s, 4 s ... capped at 30 s), because events are not queued while you are disconnected.
 
-Polling caps worst-case latency at the poll interval — too slow for trading,
-alerting, news. A websocket pushes the event the moment it's detected. More:
-https://1322.io/blog/twitter-streaming-api-alternatives
+To watch several sources from one process, run one consumer per source side by side, for example with `asyncio.gather`; [social-trading-signals](https://github.com/1322monitors/social-trading-signals) does that for X, Truth Social and Binance Square.
+
+## Plans
+
+Plans start at $79/month (FOMO Lite: 10 FOMO users and 10 coins, WebSocket included). X starts at $250/month for 100 accounts, WebSocket included; on some sources WebSocket is an add-on. Every plan and price: [1322.io/pricing](https://1322.io/pricing). A one-day evaluation is available on request, reviewed by the team, no card: [1322.io/trial](https://1322.io/trial).
+
+FOMO is an independent social trading app; 1322 is not affiliated with or endorsed by FOMO.
 
 ## Related
 
-- [1322-python](https://github.com/1322monitors/1322-python) - one installable async client for every platform here
+- [1322-python](https://github.com/1322monitors/1322-python) - an installable async Python client
 - [1322-client](https://github.com/1322monitors/1322-client) - the same in TypeScript/JavaScript
+- [social-trading-signals](https://github.com/1322monitors/social-trading-signals) - X, Truth Social and Binance Square posts into a trading strategy
 - [awesome-realtime-social-monitoring](https://github.com/1322monitors/awesome-realtime-social-monitoring) - curated list
+- API reference for every source: [1322.io/docs](https://1322.io/docs)
+
+MIT licensed.
