@@ -1,6 +1,6 @@
 # YouTube
 
-Prints every upload (videos and Shorts), thumbnail upgrade and deletion from the YouTube channels on your list as it arrives on the 1322 YouTube WebSocket feed. Typical delivery is under a second.
+Prints every upload (videos and Shorts), thumbnail upgrade and deletion from the YouTube channels on your list as it arrives on the 1322 YouTube WebSocket feed. Uploads and Shorts arrive sub-second from the moment they go public on YouTube; a deletion follows once confirmed.
 
 ## Run
 
