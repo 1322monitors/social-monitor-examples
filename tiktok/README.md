@@ -1,6 +1,6 @@
 # TikTok
 
-Prints every upload (video, photo, carousel), repost and LIVE start/end from the TikTok creators on your list, plus the media-ready event for each upload, as they arrive on the 1322 TikTok WebSocket feed. Typical delivery is under a second.
+Prints every upload (video, photo, carousel), repost and LIVE start/end from the TikTok creators on your list, plus the media-ready event for each upload, as they arrive on the 1322 TikTok WebSocket feed. Uploads, reposts and go-lives arrive sub-second from the moment they go public or live; a live end follows once confirmed.
 
 ## Run
 
