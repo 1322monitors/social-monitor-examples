@@ -1,6 +1,6 @@
 # Truth Social
 
-Prints every post, retruth and quote from the Truth Social accounts on your list as it arrives on the 1322 Truth Social WebSocket feed. Typical delivery is 150-250ms.
+Prints every post, retruth and quote from the Truth Social accounts on your list as it arrives on the 1322 Truth Social WebSocket feed. Regular lanes deliver 150-250ms, and the @realDonaldTrump and @WhiteHouse priority lanes around 50ms on average from the moment a post goes public on Truth Social.
 
 ## Run
 
