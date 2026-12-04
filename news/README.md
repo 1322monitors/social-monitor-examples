@@ -1,6 +1,6 @@
 # News
 
-Prints every new article from the news feeds you subscribe to, with its categories, as it arrives on the 1322 News WebSocket feed. 15+ news outlets are available. Typical delivery is under a second.
+Prints every new article from the news feeds you subscribe to, with its categories, as it arrives on the 1322 News WebSocket feed. 21 news outlets are available (plans choose up to 15). Articles arrive sub-second from the moment the outlet publishes them.
 
 ## Run
 
