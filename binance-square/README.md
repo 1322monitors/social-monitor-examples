@@ -1,6 +1,6 @@
 # Binance Square
 
-Prints every post from the Binance Square accounts on your list, with its coin pairs and bullish/bearish tendency, plus pinned-post changes, as they arrive on the 1322 Binance Square WebSocket feed. Typical delivery is under a second.
+Prints every post from the Binance Square accounts on your list, with its coin pairs and bullish/bearish tendency, plus pinned-post changes, as they arrive on the 1322 Binance Square WebSocket feed. Posts arrive sub-second from the moment they go public on Binance Square.
 
 ## Run
 
