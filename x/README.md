@@ -1,6 +1,6 @@
 # X (Twitter)
 
-Prints every tweet, reply, quote and retweet from the X accounts on your list, plus deletes, profile changes and follows, as they arrive on the 1322 X WebSocket feed. Typical delivery is 150-250ms; X Ultimate's selected accounts average around 100ms on their own stream.
+Prints every tweet, reply, quote and retweet from the X accounts on your list, plus deletes, profile changes and follows, as they arrive on the 1322 X WebSocket feed. Standard delivery is 150-250ms from publication on X, measured daily; X Ultimate's selected accounts average ~100ms on their own stream, also measured.
 
 ## Run
 
