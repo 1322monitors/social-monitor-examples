@@ -1,6 +1,6 @@
 # Instagram
 
-Prints every post, Reel, carousel and Story from the public Instagram accounts on your list as it arrives on the 1322 Instagram WebSocket feed. Median delivery is around 350ms. You do not need a Meta developer app or an Instagram login.
+Prints every post, Reel, carousel and Story from the public Instagram accounts on your list as it arrives on the 1322 Instagram WebSocket feed. Posts arrive at a ~350ms median from the moment they go public on Instagram (Instagram's own post time can be earlier than that moment, so 1322 clocks Instagram from public availability). You do not need a Meta developer app or an Instagram login.
 
 ## Run
 
