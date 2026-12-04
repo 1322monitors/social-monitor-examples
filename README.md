@@ -2,9 +2,18 @@
 
 Tiny, copy-paste WebSocket consumers for real-time social media monitoring, one folder per source: X (Twitter), Truth Social, Instagram, YouTube, TikTok, Binance Square, FOMO and news. Each one connects to that source's 1322 WebSocket feed with the documented URL and key, prints events as they arrive and reconnects with a capped backoff, in a few dozen lines of Python. Maintained by the 1322 team.
 
-Each source has its own WebSocket feed and key, managed in one dashboard. Signed webhooks use one event schema for every source, with one destination per source ([webhooks guide](https://1322.io/docs/webhooks)), and Discord and Telegram delivery are available too.
+Each source has its own WebSocket feed and key, managed in one dashboard. Signed webhooks use one event schema for every source, with one destination per source ([webhooks guide](https://1322.io/docs/webhooks)); Discord delivery is available too, and Telegram and signed webhooks depend on account configuration and enabled features.
 
-Typical delivery: X 150-250ms (selected X Ultimate accounts around 100ms on average), Truth Social 150-250ms, Instagram around 350ms median, YouTube, TikTok, Binance Square and news under a second, FOMO typically within seconds.
+Delivery, clocked per source to arrival on the 1322 WebSocket:
+
+- X: 150-250ms from publication on X, measured daily; selected X Ultimate accounts ~100ms average, measured.
+- Truth Social: regular lanes 150-250ms; the @realDonaldTrump and @WhiteHouse priority lanes ~50ms average from the moment a post goes public.
+- Instagram: ~350ms median from the moment a post goes public on Instagram.
+- YouTube uploads and Shorts, TikTok uploads, reposts and go-lives, and Binance Square posts: sub-second from the moment they go public or live. A YouTube deletion and a TikTok live end follow once confirmed.
+- News: sub-second from the moment the outlet publishes an article.
+- FOMO: within seconds.
+
+No X developer account, Meta app, YouTube Data API quota or TikTok app authorization is needed: you add public accounts (or news outlets) to your list and the events come to you.
 
 | Folder | Source | Prints | Quick start |
 |---|---|---|---|
