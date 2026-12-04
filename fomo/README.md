@@ -1,6 +1,6 @@
 # FOMO
 
-Prints every thesis, trade, token verification and FOMO signal (new accounts, multi-user buys and sells, listings, milestones) for the FOMO users and coins on your list as it arrives on the 1322 FOMO WebSocket feed, typically within seconds.
+Prints every thesis, trade, token verification and FOMO signal (new accounts, multi-user buys and sells, listings, milestones) for the FOMO users and coins on your list as it arrives on the 1322 FOMO WebSocket feed, within seconds.
 
 FOMO is an independent social trading app; 1322 is not affiliated with or endorsed by FOMO.
 
