@@ -10,7 +10,7 @@ Delivery, clocked per source to arrival on the 1322 WebSocket:
 - Truth Social: regular lanes 150-250ms; the @realDonaldTrump and @WhiteHouse priority lanes ~50ms average from the moment a post goes public.
 - Instagram: ~350ms median from the moment a post goes public on Instagram.
 - YouTube uploads and Shorts, TikTok uploads, reposts and go-lives, and Binance Square posts: sub-second from the moment they go public or live. A YouTube deletion and a TikTok live end follow once confirmed.
-- News: sub-second from the moment the outlet publishes an article.
+- News: sub-second from the moment the article is publicly available.
 - FOMO: within seconds.
 
 No X developer account, Meta app, YouTube Data API quota or TikTok app authorization is needed: you add public accounts (or news outlets) to your list and the events come to you.
