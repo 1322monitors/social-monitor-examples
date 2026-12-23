@@ -3,14 +3,22 @@
 import asyncio
 import json
 import os
+from urllib.parse import quote
 
 from websockets.asyncio.client import connect
 
-# One API key covers REST and the WebSocket (API access page in your dashboard).
-API_KEY = os.environ.get("IG_API_KEY", "")
-WS_URL = "wss://1322.io/IG?key=" + API_KEY
-
 _seen = {}
+
+
+# ws_url and ws_key from GET https://1322.io/v1/dashboard. The WebSocket takes
+# ws_key; the API key is for REST and is refused here.
+def ws_url():
+    """The final WebSocket URL, or "" when a value is missing."""
+    base = os.environ.get("IG_WS_URL", "")
+    key = os.environ.get("IG_WS_KEY", "")
+    if "key=" in base:  # a Copy URL value already has the key
+        return base
+    return f"{base}?key={quote(key, safe='')}" if base and key else ""
 
 
 def first_time(key):
@@ -36,12 +44,13 @@ def handle(post):
 
 
 async def main():
-    if not API_KEY:
-        raise SystemExit("set IG_API_KEY (API access page in your dashboard)")
+    url = ws_url()
+    if not url:
+        raise SystemExit("set IG_WS_URL and IG_WS_KEY (ws_url and ws_key from GET /v1/dashboard)")
     backoff = 1
     while True:
         try:
-            async with connect(WS_URL) as ws:
+            async with connect(url) as ws:
                 print("connected: instagram feed")
                 backoff = 1
                 async for raw in ws:

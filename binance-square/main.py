@@ -6,8 +6,9 @@ import os
 
 from websockets.asyncio.client import connect
 
-# ws_path and WS key: API access page in your dashboard (its Copy URL button
-# gives the complete URL) or GET https://binance.1322.io/v1/dashboard.
+# ws_path and ws_key from GET https://binance.1322.io/v1/ws/status. They are also
+# the two parts of the Copy URL value on the Workspace page of your dashboard.
+# The API key is for REST and is refused here.
 WS_PATH = os.environ.get("BINANCE_WS_PATH", "").strip("/")
 WS_KEY = os.environ.get("BINANCE_WS_KEY", "")
 WS_URL = "wss://binance.1322.io/" + WS_PATH + "?key=" + WS_KEY
@@ -36,7 +37,7 @@ def handle(frame):
 
 async def main():
     if not WS_PATH or not WS_KEY:
-        raise SystemExit("set BINANCE_WS_PATH and BINANCE_WS_KEY (API access page in your dashboard)")
+        raise SystemExit("set BINANCE_WS_PATH and BINANCE_WS_KEY (ws_path and ws_key from GET /v1/ws/status)")
     backoff = 1
     while True:
         try:

@@ -32,14 +32,14 @@ No X developer account, Meta app, YouTube Data API quota or TikTok app authoriza
 |---|---|---|---|
 | X (Twitter) | `wss://ws.normal.1322.io/ws/normal` (X Ultimate: `wss://ws.ultimate.1322.io/ws/ultimate`) | `X-API-Key` header | `X_API_KEY` (+ `X_ULTIMATE_API_KEY`) |
 | Truth Social | `wss://truth.1322.io/{ws_path}?key={ws_key}` | WS key in the query | `TRUTH_WS_PATH`, `TRUTH_WS_KEY` |
-| Instagram | `wss://1322.io/IG?key={api_key}` | API key in the query | `IG_API_KEY` |
+| Instagram | `ws_url` from `GET /v1/dashboard` + `?key={ws_key}` | WS key in the query | `IG_WS_URL`, `IG_WS_KEY` |
 | YouTube | `ws_url` from `GET /v1/dashboard` + `?key={ws_key}` | WS key in the query (or the `X-WS-KEY` header) | `YT_WS_URL`, `YT_WS_KEY` |
 | TikTok | `wss://tiktok.1322.io{ws_path}` (`/ws/<32-hex>`) | WebSocket key as the `X-WS-Key` header, no query string | `TIKTOK_WS_PATH`, `TIKTOK_WS_KEY` |
 | Binance Square | `wss://binance.1322.io/{ws_path}?key={ws_key}` | WS key in the query | `BINANCE_WS_PATH`, `BINANCE_WS_KEY` |
 | FOMO | `wss://fomo.1322.io/fomo_<id>?key={key}` | the same key as REST, in the query | `FOMO_WS_URL`, `FOMO_API_KEY` |
-| News | `wss://newsfeed.1322.io/{ws_path}?key={ws_key}` | WS key in the query | `NEWS_WS_PATH`, `NEWS_WS_KEY` |
+| News | `ws_url` from `GET /v1/dashboard` + `?key={ws_key}` | WS key in the query | `NEWS_WS_URL`, `NEWS_WS_KEY` |
 
-Your keys, WebSocket paths and URLs are on the API access page in your dashboard at [1322.io](https://1322.io). The YouTube, Binance Square, News and FOMO REST APIs also return them from `GET /v1/dashboard`, TikTok's path comes from `GET /v1/ws/status`, and X lists its keys at `GET /v1/keys`. Run the consumers on your server: keys are private, and the APIs are not built for browser (CORS) requests.
+Your API keys are on the API access page in your dashboard at [1322.io](https://1322.io), and Copy URL on the Workspace page gives the WebSocket URL of a source, with its key in it where the key goes in the URL. On Truth Social, Instagram, YouTube, TikTok, Binance Square and News the WebSocket uses its own key (`ws_key`), and the API key is refused there. The Instagram, YouTube, News and FOMO REST APIs return `ws_url` and `ws_key` from `GET /v1/dashboard`; Binance Square returns `ws_path` and `ws_key`, and TikTok its path, from `GET /v1/ws/status`; X lists its keys at `GET /v1/keys`. The TikTok WebSocket key is on the API access page. Run the consumers on your server: keys are private, and the APIs are not built for browser (CORS) requests.
 
 ## Usage
 
@@ -54,6 +54,8 @@ Every folder's README has its exact command, the documented example frame and th
 - branches on that source's documented field (`type` on X, YouTube, TikTok and Binance Square; `op` on FOMO; `_event_type` on News; Truth Social and Instagram send one post per message, with `post_type` on Instagram);
 - dedupes on the documented ID where there is one (`tweet.id`, `key`, `event_id`, `id`, `guid`);
 - reconnects with exponential backoff (1 s, 2 s, 4 s ... capped at 30 s), because events are not queued while you are disconnected.
+
+`python -m unittest` in this folder checks the final WebSocket URL and headers of every example offline.
 
 To watch several sources from one process, run one consumer per source side by side, for example with `asyncio.gather`; [social-trading-signals](https://github.com/1322monitors/social-trading-signals) does that for X, Truth Social and Binance Square.
 

@@ -3,14 +3,20 @@
 import asyncio
 import json
 import os
+from urllib.parse import quote
 
 from websockets.asyncio.client import connect
 
-# ws_url and ws_key from GET https://youtube.1322.io/v1/dashboard (or the API
-# access page). The WS key goes in the query string.
-BASE_URL = os.environ.get("YT_WS_URL", "")
-WS_KEY = os.environ.get("YT_WS_KEY", "")
-WS_URL = BASE_URL + "?key=" + WS_KEY
+
+# ws_url and ws_key from GET https://youtube.1322.io/v1/dashboard. The WS key
+# goes in the query string.
+def ws_url():
+    """The final WebSocket URL, or "" when a value is missing."""
+    base = os.environ.get("YT_WS_URL", "")
+    key = os.environ.get("YT_WS_KEY", "")
+    if "key=" in base:  # a Copy URL value already has the key
+        return base
+    return f"{base}?key={quote(key, safe='')}" if base and key else ""
 
 
 def handle(msg):
@@ -32,12 +38,13 @@ def handle(msg):
 
 
 async def main():
-    if not BASE_URL or not WS_KEY:
-        raise SystemExit("set YT_WS_URL and YT_WS_KEY (from GET /v1/dashboard)")
+    url = ws_url()
+    if not url:
+        raise SystemExit("set YT_WS_URL and YT_WS_KEY (ws_url and ws_key from GET /v1/dashboard)")
     backoff = 1
     while True:
         try:
-            async with connect(WS_URL) as ws:
+            async with connect(url) as ws:
                 print("connected: youtube feed")
                 backoff = 1
                 async for raw in ws:

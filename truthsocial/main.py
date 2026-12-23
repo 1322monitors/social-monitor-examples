@@ -6,8 +6,9 @@ import os
 
 from websockets.asyncio.client import connect
 
-# ws_path and WS key: API access page in your dashboard (its Copy URL button
-# gives the complete URL). The WS key goes in the query string.
+# ws_path and WS key: Copy URL on the Workspace page of your dashboard gives the
+# complete URL, wss://truth.1322.io/{ws_path}?key={ws_key}. Take both values from
+# it. The API key is for REST and is refused here.
 WS_PATH = os.environ.get("TRUTH_WS_PATH", "").strip("/")
 WS_KEY = os.environ.get("TRUTH_WS_KEY", "")
 WS_URL = "wss://truth.1322.io/" + WS_PATH + "?key=" + WS_KEY
@@ -45,7 +46,7 @@ def handle(post):
 
 async def main():
     if not WS_PATH or not WS_KEY:
-        raise SystemExit("set TRUTH_WS_PATH and TRUTH_WS_KEY (API access page in your dashboard)")
+        raise SystemExit("set TRUTH_WS_PATH and TRUTH_WS_KEY (both are in the Copy URL value on the Workspace page)")
     backoff = 1
     while True:
         try:

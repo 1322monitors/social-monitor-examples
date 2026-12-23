@@ -6,14 +6,14 @@ Prints every post, Reel, carousel and Story from the public Instagram accounts o
 
 ```bash
 pip install "websockets>=13"   # Python 3.9+
-IG_API_KEY=your-api-key python main.py
+IG_WS_URL=your-ws-url IG_WS_KEY=your-ws-key python main.py
 ```
 
 | | |
 |---|---|
-| WebSocket | `wss://1322.io/IG?key={api_key}` |
-| Auth | the API key in the `key` query parameter. One API key covers REST and the WebSocket. |
-| Keys | API access page in your dashboard |
+| WebSocket | `{ws_url}?key={ws_key}`. `ws_url` is your own address and has the form `wss://1322.io/ig_...`. |
+| Auth | the WS key in the `key` query parameter. The WebSocket uses its own key, `ws_key`; the API key is refused there. |
+| Keys | `ws_url` and `ws_key` from `GET https://1322.io/v1/dashboard` (send your API key as `X-API-Key`; it is on the API access page in your dashboard). Copy URL on the Workspace page of your dashboard gives the complete WebSocket URL: put it in `IG_WS_URL` and leave out `IG_WS_KEY`. |
 | Branch on | `post_type`: `post`, `reel`, `story` or `carousel` |
 | Dedupe on | `key` (the post ID) |
 

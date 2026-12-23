@@ -13,7 +13,7 @@ TRUTH_WS_PATH=your-ws-path TRUTH_WS_KEY=your-ws-key python main.py
 |---|---|
 | WebSocket | `wss://truth.1322.io/{ws_path}?key={ws_key}` |
 | Auth | the WS key in the `key` query parameter |
-| Keys | the API key, `ws_path` and WS key are on the API access page in your dashboard; its Copy URL button gives the complete WebSocket URL. The API key (`X-Api-Key` header) is for REST only. |
+| Keys | Copy URL on the Workspace page of your dashboard gives the complete WebSocket URL; `ws_path` and the WS key are the two parts shown above. The API key (`X-Api-Key` header, on the API access page) is for REST only. |
 | Branch on | there is no `type` field: every message is one post. `is_retruth` and `is_quote` say how it relates to other posts. |
 | Dedupe on | `key` (the post ID) |
 

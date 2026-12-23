@@ -13,7 +13,7 @@ YT_WS_URL=wss://youtube.1322.io/your-ws-path YT_WS_KEY=your-ws-key python main.p
 |---|---|
 | WebSocket | `ws_url` from `GET https://youtube.1322.io/v1/dashboard`, in the form `wss://youtube.1322.io/{ws_path}`, plus `?key={ws_key}` |
 | Auth | the WS key, either in the `key` query parameter (as `main.py` does) or as the `X-WS-KEY` header: one or the other, not both |
-| Keys | `ws_url` and `ws_key` from `GET /v1/dashboard` (send your API key as `X-Api-Key`), also on the API access page in your dashboard |
+| Keys | `ws_url` and `ws_key` from `GET /v1/dashboard` (send your API key as `X-Api-Key`; it is on the API access page in your dashboard). Copy URL on the Workspace page of your dashboard gives the complete WebSocket URL: put it in `YT_WS_URL` and leave out `YT_WS_KEY`. |
 | Branch on | `type`: `upload`, `upgrade` or `deletion` |
 
 ## Frame

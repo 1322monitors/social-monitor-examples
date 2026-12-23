@@ -13,7 +13,7 @@ BINANCE_WS_PATH=your-ws-path BINANCE_WS_KEY=your-ws-key python main.py
 |---|---|
 | WebSocket | `wss://binance.1322.io/{ws_path}?key={ws_key}` |
 | Auth | the WS key in the `key` query parameter |
-| Keys | the API key, `ws_path` and WS key are on the API access page in your dashboard (its Copy URL button gives the complete WebSocket URL); `GET https://binance.1322.io/v1/dashboard` with `X-Api-Key` also returns `ws_path` and `ws_key` |
+| Keys | `ws_path` and `ws_key` from `GET https://binance.1322.io/v1/ws/status` (send your API key as `X-Api-Key`; it is on the API access page in your dashboard). Copy URL on the Workspace page of your dashboard gives the complete WebSocket URL with both in it. |
 | Branch on | `type`: `binance.post` or `binance.pin.update`. Every frame is `{ "type": ..., "data": ... }`. |
 
 ## Frame

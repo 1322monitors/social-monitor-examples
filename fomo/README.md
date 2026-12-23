@@ -15,7 +15,7 @@ FOMO_WS_URL=wss://fomo.1322.io/fomo_your-feed-id FOMO_API_KEY=your-key python ma
 |---|---|
 | WebSocket | `wss://fomo.1322.io/fomo_<id>?key=<key>` |
 | Auth | your key in the `key` query parameter. FOMO uses one key for REST and the WebSocket. |
-| Keys | `GET https://fomo.1322.io/v1/dashboard` (send the key as `X-Api-Key`) returns the URL as `ws_url`, without the key, and the key as `ws_key`. Both are also on the API access page in your dashboard, and `/fomo websocket` shows them in Discord. |
+| Keys | `GET https://fomo.1322.io/v1/dashboard` (send the key as `X-Api-Key`) returns the URL as `ws_url`, without the key, and the key as `ws_key`. The key is also on the API access page in your dashboard, and `/fomo websocket` shows both in Discord. |
 | Branch on | `op`, after a first `{"status": "LIVE_MODE_ACTIVATED", "platform": "fomo"}` message |
 | Dedupe on | `id`, stable per event |
 

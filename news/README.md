@@ -6,14 +6,14 @@ Prints every new article from the news feeds you subscribe to, with its categori
 
 ```bash
 pip install "websockets>=13"   # Python 3.9+
-NEWS_WS_PATH=your-ws-path NEWS_WS_KEY=your-ws-key python main.py
+NEWS_WS_URL=your-ws-url NEWS_WS_KEY=your-ws-key python main.py
 ```
 
 | | |
 |---|---|
-| WebSocket | `wss://newsfeed.1322.io/{ws_path}?key={ws_key}`, always on `newsfeed.1322.io`, the same host as REST |
-| Auth | the WS key in the `key` query parameter |
-| Keys | `ws_path` and `ws_key` from `GET https://newsfeed.1322.io/v1/dashboard` (send your API key as `X-Api-Key`); the API key is on the API access page in your dashboard |
+| WebSocket | `{ws_url}?key={ws_key}`. `ws_url` is your own address on `newsfeed.1322.io`, the same host as REST. |
+| Auth | the WS key in the `key` query parameter. It is not the API key. |
+| Keys | `ws_url` and `ws_key` from `GET https://newsfeed.1322.io/v1/dashboard` (send your API key as `X-Api-Key`; it is on the API access page in your dashboard). Copy URL on the Workspace page of your dashboard gives the complete WebSocket URL: put it in `NEWS_WS_URL` and leave out `NEWS_WS_KEY`. |
 | Branch on | `_event_type`, which is `LIVE_POST` for a new article |
 | Dedupe on | `guid` (the article ID) |
 
